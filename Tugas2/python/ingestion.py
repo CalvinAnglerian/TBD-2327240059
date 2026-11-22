@@ -1,30 +1,22 @@
 import os
 import time
-from io import BytesIO
 from decimal import Decimal
 
-import boto3
 import pandas as pd
 
-from botocore.client import Config
 from cassandra.cluster import Cluster
 from cassandra.concurrent import execute_concurrent_with_args
 
 
 # ==========================================
-# 1. KONFIGURASI SEAWEEDFS (PC 1)
+# 1. KONFIGURASI FILE PARQUET LOKAL
 # ==========================================
 
-S3_ENDPOINT = os.getenv(
-    "S3_ENDPOINT",
-    "http://192.168.1.6:8333"
+# File transaksi.parquet berada satu folder dengan ingestion.py
+PARQUET_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "transaksi.parquet"
 )
-
-S3_ACCESS_KEY = os.getenv("S3_ACCESS_KEY", "admin")
-S3_SECRET_KEY = os.getenv("S3_SECRET_KEY", "secret")
-
-S3_BUCKET = "silver"
-S3_OBJECT_KEY = "transaksi.parquet"
 
 
 # ==========================================
@@ -47,51 +39,27 @@ TABLE = "transaksi_by_month"
 
 
 # ==========================================
-# 3. KONEKSI KE SEAWEEDFS
+# 3. MEMBACA FILE PARQUET DARI FOLDER PYTHON
 # ==========================================
 
-def connect_s3():
+def load_parquet_from_folder():
 
-    return boto3.client(
-        "s3",
-        endpoint_url=S3_ENDPOINT,
-        aws_access_key_id=S3_ACCESS_KEY,
-        aws_secret_access_key=S3_SECRET_KEY,
-        region_name="us-east-1",
-        config=Config(
-            signature_version="s3v4",
-            s3={"addressing_style": "path"},
-            connect_timeout=10,
-            read_timeout=120,
-            retries={
-                "max_attempts": 5,
-                "mode": "standard"
-            }
+    print("\n[INFO] Membaca data dari folder Python...")
+    print(f"[INFO] Lokasi file: {PARQUET_FILE}")
+
+    if not os.path.isfile(PARQUET_FILE):
+        raise FileNotFoundError(
+            f"File tidak ditemukan: {PARQUET_FILE}. "
+            "Pastikan transaksi.parquet berada satu folder "
+            "dengan ingestion.py."
         )
-    )
-
-
-# ==========================================
-# 4. MENGAMBIL DATA PARQUET DARI SILVER
-# ==========================================
-
-def load_parquet_from_silver(s3):
-
-    print("\n[INFO] Mengambil data dari Silver...")
-
-    response = s3.get_object(
-        Bucket=S3_BUCKET,
-        Key=S3_OBJECT_KEY
-    )
-
-    file_content = response["Body"].read()
 
     df = pd.read_parquet(
-        BytesIO(file_content),
+        PARQUET_FILE,
         engine="pyarrow"
     )
 
-    print(f"[OK] File berhasil dibaca: {S3_OBJECT_KEY}")
+    print("[OK] File Parquet berhasil dibaca: transaksi.parquet")
     print(f"[INFO] Ukuran data: {len(df)} baris")
 
     return df
@@ -351,17 +319,38 @@ def ingest_cassandra(session, df):
         1 for succeeded, result in results if succeeded
     )
 
-    failed = len(parameters) - success
+    failed_items = [
+        (index, parameters[index], result)
+        for index, (succeeded, result) in enumerate(results)
+        if not succeeded
+    ]
+
+    failed = len(failed_items)
 
     print("\n========== HASIL INGESTION ==========")
     print(f"[OK] Berhasil: {success} transaksi")
     print(f"[INFO] Gagal: {failed} transaksi")
     print("=====================================")
 
-    if failed > 0:
+    # Tampilkan beberapa penyebab kegagalan agar mudah dianalisis
+    if failed_items:
+        print("\n[DETAIL] Contoh transaksi yang gagal:")
+        for index, parameter, error in failed_items[:10]:
+            print(
+                f"- Baris ke-{index + 1}, "
+                f"id_transaksi={parameter[2]!r}: "
+                f"{type(error).__name__}: {error}"
+            )
+
+        if failed > 10:
+            print(
+                f"[INFO] Masih ada {failed - 10} kegagalan "
+                "lain yang tidak ditampilkan."
+            )
 
         raise RuntimeError(
-            f"Ada {failed} transaksi yang gagal dimasukkan."
+            f"Ada {failed} transaksi yang gagal dimasukkan. "
+            "Lihat detail error di atas."
         )
 
 
@@ -377,25 +366,16 @@ def main():
     print(" INGESTION SILVER DATA LAKE KE CASSANDRA ")
     print("=" * 55)
 
-    # A. Mengakses SeaweedFS
+    # A. Membaca file Parquet dari folder Python
     start = time.time()
 
-    s3 = connect_s3()
+    df = load_parquet_from_folder()
 
     print(
-        f"[WAKTU] Koneksi S3: {time.time() - start:.2f} detik"
+        f"[WAKTU] Membaca Parquet lokal: {time.time() - start:.2f} detik"
     )
 
-    # B. Mengambil file Parquet dari Silver
-    start = time.time()
-
-    df = load_parquet_from_silver(s3)
-
-    print(
-        f"[WAKTU] Membaca Parquet: {time.time() - start:.2f} detik"
-    )
-
-    # C. Validasi data transaksi
+    # B. Validasi data transaksi
     start = time.time()
 
     df = prepare_dataset(df)

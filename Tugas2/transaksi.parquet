@@ -1,2 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<Error><Code>AccessDenied</Code><Message>Access Denied.</Message><Resource>/silver/transaksi.parquet</Resource><RequestId>18EA51AFCDA62F57ECA2E618</RequestId><Key>transaksi.parquet</Key><BucketName>silver</BucketName></Error>
