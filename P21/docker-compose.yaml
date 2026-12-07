@@ -1,0 +1,16 @@
+networks:
+  docker_network:
+    driver: bridge
+services:
+  jupyter:
+    build: ./jupyter
+    container_name: jupyter
+    ports:
+      - "8888:8888"
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - JUPYTER_TOKEN=secretsecret
+    volumes:
+      - ./jupyter:/home/jovyan/work
+    networks:
+      - docker_network 

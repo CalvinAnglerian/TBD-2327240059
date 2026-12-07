@@ -1,0 +1,31 @@
+
+C
+#
+__dummy"
+__dummy_idJfeature_repo
+ŒàÚØÀÅòïŒàÚØÀÅòï
+=
+
+user"user_idJfeature_repo
+ŒàÚØÈ„èğŒàÚØÈ„èğ1"$ddafe335-8479-4d44-a892-820acf68d6d0*íáÚØàÙ›2Ã
+
+user_transaction_statsfeature_repouser"
+avg_amount_3tx"
+fail_count_3tx2€š:˜event_timestampZdata/user_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢user_stats_source’‹àÚØ—Èö"ŒàÚØğÇïî@b
+user_id’latest0
+ŒàÚØèÖÔñíáÚØ°çœ›
+ ÖË×¡’µØ0Rš
+—
+,feast.infra.online_stores.sqlite.SqliteTable"g
+@/home/jovyan/work/feature_repo/feature_repo/data/online_store.db#feature_repo_user_transaction_statsb§event_timestampZdata/user_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢user_stats_sourceªfeature_repo’‹àÚØ—Èö"ŒàÚØğÇïîŠ.
+
+feature_repo
+‹àÚØ˜¨ö÷‹àÚØ˜¨ö÷’
+š
+user_transaction_statsfeature_repo"feature_view*¯
+
+user_transaction_statsfeature_repouser"
+avg_amount_3tx"
+fail_count_3tx2€š:˜event_timestampZdata/user_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢user_stats_source’‹àÚØ—Èö"ŒàÚØğÇïî@b
+user_id’latest
+ŒàÚØèÖÔñŒàÚØèÖÔñ2ŒàÚØà¤œ÷B$d0774a4b-43f4-43ee-80b7-b387a4c2e9b0
