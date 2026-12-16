@@ -1,0 +1,31 @@
+volumes:
+  seaweedfs-data:
+networks:
+  docker_network:
+    driver: bridge
+services:
+  airflow:
+    image: apache/airflow:2.10.4
+    container_name: airflow
+    command: standalone
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./python/p21:/opt/airflow/dags
+    networks:
+      - docker_network
+  seaweedfs:
+    image: chrislusf/seaweedfs
+    container_name: seaweedfs
+    ports:
+      - "8334:8333" # API
+      - "9334:9333" # Cluster UI
+      - "8884:8888" # Filer UI
+    volumes:
+      - seaweedfs-data:/data
+    environment:
+      - AWS_ACCESS_KEY_ID=admin
+      - AWS_SECRET_ACCESS_KEY=secret
+    command: "server -dir=/data -filer -s3 -s3.port=8333 -volume.max=50 -master.volumeSizeLimitMB=200"
+    networks:
+      - docker_network

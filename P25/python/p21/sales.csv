@@ -1,0 +1,16 @@
+transaction_id,transaction_date,customer_id,product_name,category,quantity,unit_price,total_amount,payment_method,region
+TRX-2026001,2026-12-01,CUST-202,"Laptop Pro 14""",Electronics,2,18500000,37000000,Credit Card,Jakarta
+TRX-2026002,2026-12-02,CUST-535,Wireless Mouse,Accessories,5,350000,1750000,QRIS,Palembang
+TRX-2026003,2026-12-03,CUST-960,Mechanical Keyboard,Accessories,3,1200000,3600000,Bank Transfer,Surabaya
+TRX-2026004,2026-12-04,CUST-370,USB-C Hub,Accessories,4,450000,1800000,E-Wallet,Bandung
+TRX-2026005,2026-12-05,CUST-206,"27"" 4K Monitor",Electronics,1,5200000,5200000,Credit Card,Medan
+TRX-2026006,2026-12-06,CUST-171,Noise Cancelling Headphones,Audio,2,2800000,5600000,QRIS,Jakarta
+TRX-2026007,2026-12-07,CUST-800,Webcam HD,Accessories,3,750000,2250000,E-Wallet,Palembang
+TRX-2026008,2026-12-08,CUST-120,Laptop Stand,Furniture,4,300000,1200000,Bank Transfer,Surabaya
+TRX-2026009,2026-12-09,CUST-714,External SSD 1TB,Storage,2,1650000,3300000,Credit Card,Bandung
+TRX-2026010,2026-12-09,CUST-221,Ergonomic Chair,Furniture,1,3400000,3400000,Bank Transfer,Jakarta
+TRX-2026002,2026-12-02,CUST-535,Wireless Mouse,Accessories,5,350000,1750000,QRIS,Palembang
+TRX-2026011,10/12/2026,,  wireless mouse ,accessories,-2,350000,-700000,qris,  jakarta  
+TRX-2026012,2026-12-11,CUST-888,Gaming Monitor 24,ELECTRONICS,3,Rp 2.500.000,7500000,,PALEMBANG
+TRX-2026013,2026-02-30,CUST-404,USB-C Hub,Accessories,2,450000,9999999,Bank Transfer,Surabaya
+TRX-2026014,2026-12-12,CUST-912,,Audio,0,1500000,0,E-Wallet,Bdg
