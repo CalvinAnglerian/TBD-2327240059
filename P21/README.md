@@ -4,6 +4,34 @@ Langkah-langkah
 1. docker compose up -d --build jupyter
 
 2. Cosine Similarity (buat di juypter-kodingannya di materi)
+<!-- import math
+embedding = {
+    "spark":  [0.9, 0.0, 0.0],
+    "data":   [0.8, 0.1, 0.0],
+    "server": [0.9, 0.0, 0.1],
+    "nasi":   [0.0, 0.9, 0.0],
+    "goreng": [0.1, 0.8, 0.0],
+    "bola":   [0.0, 0.0, 0.9],
+    "gol":    [0.0, 0.1, 0.9],
+}
+
+def vektor_kalimat(kalimat):
+    vektor = [embedding[k] for k in kalimat.split() if k in embedding]
+    return [sum(angka) / len(vektor) for angka in zip(*vektor)]
+
+def cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b))
+    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
+
+dokumen = ["spark data server", "nasi goreng", "bola gol", "data spark"]
+
+prompt="data server"
+query = vektor_kalimat(prompt)
+print(f"Query: {prompt}\n")
+for d in dokumen:
+    print(f"{cosine(query, vektor_kalimat(d)):.2f}  {d}")
+ -->
+
 <!-- output -->
 Query: data server
 
@@ -13,6 +41,30 @@ Query: data server
 1.00  data spark
 
 3. Menggunakan model all-MiniLM-L6-v2 dengan 30.522 token x 384 vector 
+<!-- from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer("all-MiniLM-L6-v2")
+
+kalimat = "Belajar Apache Spark dan big data"
+
+encoded_input = model.tokenizer(kalimat, return_tensors="pt")
+token_ids = encoded_input["input_ids"][0].tolist()
+tokens = model.tokenizer.convert_ids_to_tokens(token_ids)
+
+token_vectors = model.encode(kalimat, output_value="token_embeddings")
+
+print(f"Total token terdeteksi : {len(tokens)}")
+print(f"Dimensi tiap token     : {token_vectors.shape[1]}\n")
+print(f"{'Pos':<4} | {'Token ID':<8} | {'Teks Token':<15} | Cuplikan Vektor (5 nilai awal)")
+print("-" * 82)
+
+for idx in range(min(10, len(tokens))):
+    t_id = token_ids[idx]
+    t_str = tokens[idx]
+    vec_preview = [round(float(x), 4) for x in token_vectors[idx][:5]]
+    print(f"{idx:02d}   | {t_id:<8} | {t_str:<15} | {vec_preview} ...")
+ -->
+
 <!-- output -->
 Total token terdeteksi : 9
 Dimensi tiap token     : 384
@@ -31,6 +83,33 @@ Dimensi tiap token     : 384
 
 
 4. Case pencarian dengan embedding all-MiniLM-L6-v2
+<!-- from sentence_transformers import SentenceTransformer, util
+
+model = SentenceTransformer("all-MiniLM-L6-v2")
+
+dokumen = [
+    "Belajar Apache Spark dan big data",
+    "Resep nasi goreng kampung pedas",
+    "Salah satu komponen pendingin mobil adalah freon"
+]
+
+query = "Bagaimana memperbaiki AC mobil?"
+vektor_dokumen = model.encode(dokumen)
+vektor_query = model.encode(query)
+
+skor_kemiripan = util.cos_sim(vektor_query, vektor_dokumen)[0]
+
+hasil = sorted(
+    zip(dokumen, skor_kemiripan.tolist()),
+    key=lambda item: item[1],
+    reverse=True,
+)
+
+print(f"Query: '{query}'\n")
+for peringkat, (teks_doc, skor) in enumerate(hasil, start=1):
+    print(f"#{peringkat} | Skor: {skor:.4f} | {teks_doc}")
+ -->
+
 <!-- output -->
 Query: 'Bagaimana memperbaiki AC mobil?'
 
