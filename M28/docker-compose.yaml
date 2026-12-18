@@ -1,0 +1,89 @@
+volumes:
+  seaweedfs-data1: 
+networks:
+  docker_network:
+    driver: bridge
+services:
+  seaweedfs:
+    image: chrislusf/seaweedfs
+    container_name: seaweedfs
+    ports:
+      - "8334:8333"
+      - "9334:9333"
+      - "8884:8888"
+    volumes:
+      - seaweedfs-data1:/data
+    environment:
+      - AWS_ACCESS_KEY_ID=admin
+      - AWS_SECRET_ACCESS_KEY=secret
+    command: "server -dir=/data -filer -s3 -s3.port=8333 -volume.max=50 -master.volumeSizeLimitMB=200"
+    networks:
+      - docker_network
+  spark-master:
+    image: apache/spark:3.5.3
+    container_name: spark-master
+    command: >
+      /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+      --host spark-master
+      --port 7077
+      --webui-port 8080
+    ports:
+      - "7077:7077"
+      - "8080:8080"
+    networks:
+      - docker_network
+  spark-worker-1:
+    image: apache/spark:3.5.3
+    container_name: spark-worker-1
+    command: >
+      /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker
+      --cores 1
+      --memory 1g
+      --webui-port 8081
+      spark://spark-master:7077
+    ports:
+      - "8081:8081"
+    networks:
+      - docker_network
+
+  spark-worker-2:
+    image: apache/spark:3.5.3
+    container_name: spark-worker-2
+    command: >
+      /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker
+      --cores 1
+      --memory 1g
+      --webui-port 8081
+      spark://spark-master:7077
+    ports:
+      - "8082:8081"
+    networks:
+      - docker_network
+
+  spark-worker-3:
+    image: apache/spark:3.5.3
+    container_name: spark-worker-3
+    command: >
+      /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker
+      --cores 1
+      --memory 1g
+      --webui-port 8081
+      spark://spark-master:7077
+    ports:
+      - "8083:8081"
+    networks:
+      - docker_network
+      
+  jupyter-spark:
+    image: quay.io/jupyter/pyspark-notebook:latest
+    container_name: jupyter-spark
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - JUPYTER_TOKEN=secret
+    ports:
+      - "8889:8888"
+      - "4040:4040"
+    volumes:
+      - ./app/p28:/home/jovyan/work
+    networks:
+      - docker_network
